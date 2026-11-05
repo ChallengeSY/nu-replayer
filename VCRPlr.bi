@@ -527,7 +527,15 @@ sub fighterDogfighting
 			for LFtr as byte = 1 to MaxFighters
 				if .Combatants(1).FtrCraft(LFtr).Position <> DeadAmmo then
 					for RFtr as byte = 1 to MaxFighters
-						if .Combatants(1).FtrCraft(LFtr).Position = .Combatants(2).FtrCraft(RFtr).Position then
+						if .Combatants(1).FtrCraft(LFtr).Position = .Combatants(2).FtrCraft(RFtr).Position AND _
+							.Combatants(2).FtrCraft(RFtr).Reverse <> -1 then
+							/'
+							 ' Left side fighters get a huge advantage,
+							 ' not only because they get a 6% advantage in the seeded d100 rolls,
+							 ' but because they can still shoot even when destroyed in the very same tick.
+							 '
+							 ' Right side fighters get no accomodations.
+							 '/
 							DogfightRoll = rollSeededDice(100)
 							playClip(SFX_FIGHTER)
 							
@@ -535,14 +543,7 @@ sub fighterDogfighting
 							if DogfightRoll >= 50 then
 								drawBeam(.Combatants(1).FtrCraft(LFtr).Position,(6.9+LFtr)*10,.Combatants(2).FtrCraft(RFtr).Position,(6.9+RFtr)*10,OriginColor(1))
 								.Combatants(2).FtrCraft(RFtr).Reverse = -1
-							elseif .Combatants(2).FtrCraft(RFtr).Reverse <> -1 then
-								/'
-								 ' Left side fighters get a huge advantage,
-								 ' not only because they get a 6% advantage in the d100 rolls,
-								 ' but because they can still shoot even when destroyed in the very same tick.
-								 '
-								 ' Right side fighters get no accomodation in either instance.
-								 '/
+							else
 								drawBeam(.Combatants(2).FtrCraft(RFtr).Position,(6.9+RFtr)*10,.Combatants(1).FtrCraft(LFtr).Position,(6.9+LFtr)*10,OriginColor(2))
 								.Combatants(1).FtrCraft(LFtr).Reverse = -1
 							end if
@@ -1179,7 +1180,7 @@ sub watchBattle(ByRef ActiveBattle as VCRobj)
 		screencopy
 		
 		for WhatifSeed as short = 2 to 119
-			if WhatifSeed <> BaseSeed then
+			if WhatifSeed <> BaseSeed + 1 then 
 				QuickCode = quickBattle(ActiveBattle, WhatifSeed)
 				
 				if (QuickCode AND (1 SHL 0)) then

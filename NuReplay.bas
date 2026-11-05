@@ -226,13 +226,6 @@ if Username <> "guest" then
 end if
 resetViewport
 
-'In case some people don't like the music, a command option has been provided
-#IFDEF __NR_AUDIO__
-if cmdLine("-s") = 0 AND cmdLine("--silent") = 0 then
-	loadMusic("Menu")
-end if
-#ENDIF
-
 #IFNDEF __FB_DOS__
 ConvertorLock = MutexCreate
 #ENDIF
@@ -259,12 +252,6 @@ do
 					TurnWIP = 0
 				else
 					prepClientScreen
-				end if
-				if QueueNextSong then
-					QueueNextSong = 0
-					#IFDEF __NR_AUDIO__
-					cycleMusic
-					#ENDIF
 				end if
 			end if
 			while screenevent(@e):wend

@@ -406,7 +406,7 @@ dim shared as ArtiObj Artifacts(LimitObjs), ResetArti
 dim shared as BlackObj BlackHoles(LimitObjs), ResetBlack
 dim shared as string PreferType, Username, APIKey, GameName, InType, ErrorMsg, WindowStr, Commentary(LimitObjs), LastProgress, NullStr
 dim shared as ubyte SimpleView, MultiWidth, ExcludeBlitzes, ExcludeMvM, ExcludeNodata, LegacyRaceNames, DefaultVCRspeed, PruneDupes, _
-	OfflineMode, FirstRun, CanNavigate(1), TurnWIP, QueueNextSong, OldTurnFormat, ShipsFound, RedrawIslands, DevMode, ConvertorUse
+	OfflineMode, FirstRun, CanNavigate(1), TurnWIP, OldTurnFormat, ShipsFound, RedrawIslands, DevMode, ConvertorUse
 dim shared as ModalView ReplayerMode = MODE_MENU
 dim shared as ushort ParticipatingPlayers, RecordID, SoundVolume, GamesPerPage, NormalObjsPerPage, BasesPerPage
 dim shared as uinteger GameID, FeaturedArena, TotalGamesLoaded, ShotCount, SlideshowDelay

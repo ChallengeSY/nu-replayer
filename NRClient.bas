@@ -183,12 +183,6 @@ sub renderClient
 					TurnWIP = 1
 					Results = loadTurn(GameId,JumpCut,0)
 					TurnWIP = 0
-					if QueueNextSong then
-						QueueNextSong = 0
-						#IFDEF __NR_AUDIO__
-						cycleMusic
-						#ENDIF
-					end if
 				end if
 				loadTurnExtras
 				exit do

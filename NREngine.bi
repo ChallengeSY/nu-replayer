@@ -1,4 +1,4 @@
-const BROWSER_LONG = "Nu Replayer 1.09a"
+const BROWSER_LONG = "Nu Replayer 1.10"
 const ActiveArenaTitle = "<Planets Nu Arena Live>"
 
 #IFNDEF __FORCE_OFFLINE__
@@ -520,7 +520,6 @@ sub updateStarmap
 	
 		if FileExists(BlackFile) then
 			debugout("Opened black holes file")
-			'Tentative
 			open BlackFile for input as #16
 			line input #16, NullStr
 			input #16, LoadObjID
@@ -595,6 +594,7 @@ sub updateStarmap
 						with .Combatants(PID)
 							input #15, .PieceID
 							input #15, .Namee
+							.Namee = findReplace(.Namee,"&",",")
 							input #15, .BeamCt
 							input #15, .TubeCt
 							input #15, .BayCt
