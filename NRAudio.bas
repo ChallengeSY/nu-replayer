@@ -6,6 +6,9 @@ enum SoundFX
 	SFX_MAX
 end enum
 
+dim shared as byte SkipSounds = 0
+
+#IFDEF __NR_AUDIO__
 #include "SDL/SDL.bi"
 #include "SDL/SDL_mixer.bi"
 
@@ -36,41 +39,56 @@ SFXNames(SFX_TORP) = "torp"
 SFXNames(SFX_FIGHTER) = "fighter"
 SFXNames(SFX_EXPLODE) = "explosion"
 
-if (Mix_OpenAudio(audio_rate, audio_format, audio_channels, audio_buffers)) then
-	print "Unable to open audio!"
+AudioFailure = Mix_OpenAudio(audio_rate, audio_format, audio_channels, audio_buffers)
+
+'Degrade gracefully, if sound fails
+if AudioFailure = 0 then
+	Mix_QuerySpec(@audio_rate, @audio_format, @audio_channels)
 	
-	cleaning
-	end 1
+	for PID as short = 0 to clipCount
+		clip(PID) = Mix_LoadWAV("sfx/"+SFXNames(PID)+".wav")
+	next PID
 end if
-Mix_QuerySpec(@audio_rate, @audio_format, @audio_channels)
-
-for PID as short = 0 to clipCount
-	clip(PID) = Mix_LoadWAV("sfx/"+SFXNames(PID)+".wav")
-next PID
-
-dim shared as byte SkipSounds = 0
 
 sub setVolume(PreviewClip as byte = 0)
-	for PID as short = 0 to clipCount
-		dim as double SFXModifier
-		
-		if PID < SFX_EXPLODE then
-			SFXModifier = 0.2
-		else
-			SFXModifier = 1.0
-		end if
-		
-		Mix_VolumeChunk(clip(PID),ceil(SoundVolume*SFXModifier))
-		
-		if PreviewClip AND PID = SFX_BEAM then
-			SkipSounds = 0
-			playClip(PID)
-		end if
-	next PID
+	if AudioFailure = 0 then	
+		for PID as short = 0 to clipCount	
+			dim as double SFXModifier
+				
+			if PID < SFX_EXPLODE then
+				SFXModifier = 0.2
+			else
+				SFXModifier = 1.0
+			end if
+			
+			Mix_VolumeChunk(clip(PID),ceil(SoundVolume*SFXModifier))
+			
+			if PreviewClip AND PID = SFX_BEAM then
+				SkipSounds = 0
+				playClip(PID)
+			end if
+		next PID
+	end if
 end sub
 
 sub playClip(ID as byte)
-	if SkipSounds = 0 AND ID >= 0 then
+	if audioFailure = 0 ANDALSO SkipSounds = 0 AND ID >= 0 then
 		clipChannel(ID) = Mix_PlayChannel(-1, clip(ID), 0)
 	end if
 end sub
+#ELSE
+#IFNDEF __FORCE_OFFLINE__
+#include "SDL/SDL.bi"
+#ENDIF
+
+AudioFailure = 1
+
+'These functions are intentionally blank, if audio is omitted
+sub setVolume(PreviewClip as byte = 0)
+
+end sub
+
+sub playClip(ID as byte)
+	
+end sub
+#ENDIF

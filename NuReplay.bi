@@ -69,6 +69,8 @@ const CtrlW = chr(23)
 const CtrlJ = chr(10)
 const CtrlR = chr(18)
 
+const MiniBoxColor = rgb(160,160,224)
+
 const CooldownList = 8/24
 #DEFINE MaxPlayers 100
 #DEFINE MetaLimit 2.5e5
@@ -408,7 +410,7 @@ dim shared as string PreferType, Username, APIKey, GameName, InType, ErrorMsg, W
 dim shared as ubyte SimpleView, MultiWidth, ExcludeBlitzes, ExcludeMvM, ExcludeNodata, LegacyRaceNames, DefaultVCRspeed, PruneDupes, _
 	OfflineMode, FirstRun, CanNavigate(1), TurnWIP, OldTurnFormat, ShipsFound, RedrawIslands, DevMode, ConvertorUse
 dim shared as ModalView ReplayerMode = MODE_MENU
-dim shared as ushort ParticipatingPlayers, RecordID, SoundVolume, GamesPerPage, NormalObjsPerPage, BasesPerPage
+dim shared as ushort ParticipatingPlayers, RecordID, SoundVolume, AudioFailure, GamesPerPage, NormalObjsPerPage, BasesPerPage
 dim shared as uinteger GameID, FeaturedArena, TotalGamesLoaded, ShotCount, SlideshowDelay
 dim shared as integer MouseX, MouseY, MouseError, SelectedIndex, ButtonCombo, ActualX, ActualY, DestPattern
 dim shared as short FadingSelect, TurnNum, BoxGlow
@@ -1037,8 +1039,31 @@ sub menu
 			gfxstring("(Unavailable with a small screen)",CanvasScreen.Wideth/2+30,165,3,3,2,rgb(128,128,128))
 		end if
 
-		gfxstring("Audio Volume:",CanvasScreen.Wideth/2+10,195,3,3,2,rgb(255,255,255))
-		gfxstring(str(ceil(SoundVolume*100/128))+"%",CanvasScreen.Wideth/2+30,215,3,3,2,rgb(255,255,255))
+		if AudioFailure then
+			gfxstring("Audio Volume:",CanvasScreen.Wideth/2+10,195,3,3,2,rgb(128,128,128))
+			gfxstring("(Unavailable)",CanvasScreen.Wideth/2+30,215,3,3,2,rgb(128,128,128))
+		else
+			gfxstring("Audio Volume:",CanvasScreen.Wideth/2+10,195,3,3,2,rgb(255,255,255))
+			gfxstring(str(ceil(SoundVolume*100/128))+"%",CanvasScreen.Wideth/2+30,215,3,3,2,rgb(255,255,255))
+			
+			for BID as byte = 0 to 10
+				if SoundVolume >= int(BID/10*128) then
+					line(CanvasScreen.Wideth/2+240+BID*20,200)-(CanvasScreen.Wideth/2+254+BID*20,224),MiniBoxColor,bf
+				else
+					line(CanvasScreen.Wideth/2+240+BID*20,200)-(CanvasScreen.Wideth/2+254+BID*20,224),MiniBoxColor,b
+				end if
+			next BID
+			
+			if MouseX >= CanvasScreen.Wideth/2+230 AND MouseX < CanvasScreen.Wideth/2+465 AND _
+				MouseY >= 200 AND MouseY < 225 then
+				if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+					dim as integer NewVolume = max(min(int((MouseX-CanvasScreen.Wideth/2-237)/20),10),0)
+					
+					SoundVolume = int(NewVolume/10*128)
+					setVolume(1)
+				end if
+			end if
+		end if
 
 		gfxstring("Exclude short format games:",CanvasScreen.Wideth/2+10,245,3,3,2,rgb(255,255,255))
 		if ExcludeBlitzes then
@@ -1082,26 +1107,43 @@ sub menu
 			end if
 		end if
 
-		gfxstring("Display race names:",CanvasScreen.Wideth/2+10,395,3,3,2,rgb(255,255,255))
-		if LegacyRaceNames then
-			gfxstring("Legacy names",CanvasScreen.Wideth/2+30,415,3,3,2,rgb(255,255,255))
-		else
-			gfxstring("Current names",CanvasScreen.Wideth/2+30,415,3,3,2,rgb(255,255,255))
+		gfxstring("Default VCR Speed:",CanvasScreen.Wideth/2+10,395,3,3,2,rgb(255,255,255))
+		gfxstring(str(DefaultVCRspeed),CanvasScreen.Wideth/2+30,415,3,3,2,rgb(255,255,255))
+
+		for BID as byte = 1 to 9
+			if DefaultVCRspeed >= BID then
+				line(CanvasScreen.Wideth/2+240+BID*20,400)-(CanvasScreen.Wideth/2+254+BID*20,424),MiniBoxColor,bf
+			else
+				line(CanvasScreen.Wideth/2+240+BID*20,400)-(CanvasScreen.Wideth/2+254+BID*20,424),MiniBoxColor,b
+			end if
+		next BID
+		
+		if MouseX >= CanvasScreen.Wideth/2+250 AND MouseX < CanvasScreen.Wideth/2+445 AND _
+			MouseY >= 400 AND MouseY < 425 then
+			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+				dim as integer NewVCRspeed = max(min(int((MouseX-CanvasScreen.Wideth/2-237)/20),9),1)
+				
+				DefaultVCRspeed = NewVCRspeed
+			end if
 		end if
 
-		if MouseY >= 390 AND MouseY < 435 AND MouseX >= CanvasScreen.Wideth/2 then
-			drawBox(CanvasScreen.Wideth/2,390,CanvasScreen.Wideth-1,434)
+		gfxstring("Slideshow Delay:",CanvasScreen.Wideth/2+10,445,3,3,2,rgb(255,255,255))
+		gfxstring(commaSep(SlideshowDelay)+" milliseconds",CanvasScreen.Wideth/2+30,465,3,3,2,rgb(255,255,255))
+		
+		gfxstring("Display race names:",CanvasScreen.Wideth/2+10,495,3,3,2,rgb(255,255,255))
+		if LegacyRaceNames then
+			gfxstring("Legacy names",CanvasScreen.Wideth/2+30,515,3,3,2,rgb(255,255,255))
+		else
+			gfxstring("Current names",CanvasScreen.Wideth/2+30,515,3,3,2,rgb(255,255,255))
+		end if
+
+		if MouseY >= 490 AND MouseY < 535 AND MouseX >= CanvasScreen.Wideth/2 then
+			drawBox(CanvasScreen.Wideth/2,490,CanvasScreen.Wideth-1,534)
 			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
 				LegacyRaceNames = 1 - LegacyRaceNames
 			end if
 		end if
 		
-		gfxstring("Slideshow Delay:",CanvasScreen.Wideth/2+10,445,3,3,2,rgb(255,255,255))
-		gfxstring(commaSep(SlideshowDelay)+" milliseconds",CanvasScreen.Wideth/2+30,465,3,3,2,rgb(255,255,255))
-		
-		gfxstring("Default VCR Speed:",CanvasScreen.Wideth/2+10,495,3,3,2,rgb(255,255,255))
-		gfxstring(str(DefaultVCRspeed),CanvasScreen.Wideth/2+30,515,3,3,2,rgb(255,255,255))
-
 		gfxstring("Prune duplicate JSON files:",CanvasScreen.Wideth/2+10,545,3,3,2,rgb(255,255,255))
 		if PruneDupes then
 			gfxstring("Active",CanvasScreen.Wideth/2+30,565,3,3,2,rgb(255,255,255))
@@ -1116,34 +1158,7 @@ sub menu
 			end if
 		end if
 		
-		if MouseY >= 190 AND MouseY < 235 AND MouseX >= CanvasScreen.Wideth/2 then
-			drawBox(CanvasScreen.Wideth/2,190,CanvasScreen.Wideth-1,234)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
-				dim as integer NewVolume = -1
-	
-				do
-					line(CanvasScreen.Wideth/2+5,195)-(CanvasScreen.Wideth-6,229),rgb(0,0,0),bf
-					gfxstring("Enter new volume level:",CanvasScreen.Wideth/2+10,195,3,3,2,rgb(255,255,0))
-			
-					if InType = EscKey then
-						exit do
-					elseif InType >= "0" AND InType <= "9" then
-						NewVolume = valint(InType)
-						exit do
-					end if
-			
-					screencopy
-					sleep 15
-					InType = inkey
-				loop until InType = EnterKey
-				
-				if NewVolume >= 0 then
-					SoundVolume = ceil(NewVolume/9*128)
-					setVolume(1)
-				end if
-			end if
-				
-		elseif MouseY >= 440 AND MouseY < 485 AND MouseX >= CanvasScreen.Wideth/2 then
+		if MouseY >= 440 AND MouseY < 485 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,440,CanvasScreen.Wideth-1,484)
 			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
 				dim as integer NewSlideDelay
@@ -1172,32 +1187,6 @@ sub menu
 				if NewSlideDelay > 0 then
 					SlideshowDelay = NewSlideDelay
 				end if
-			end if
-		
-		elseif MouseY >= 490 AND MouseY < 535 AND MouseX >= CanvasScreen.Wideth/2 then
-			drawBox(CanvasScreen.Wideth/2,490,CanvasScreen.Wideth-1,534)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
-				dim as integer NewVCRspeed
-	
-				do
-					line(CanvasScreen.Wideth/2+5,495)-(CanvasScreen.Wideth-6,529),rgb(0,0,0),bf
-					gfxstring("Enter new VCR speed:",CanvasScreen.Wideth/2+10,495,3,3,2,rgb(255,255,0))
-			
-					if InType = EscKey then
-						exit do
-					elseif InType >= "1" AND InType <= "9" then
-						NewVCRspeed = valint(InType)
-						exit do
-					end if
-			
-					screencopy
-					sleep 15
-					InType = inkey
-				loop until InType = EnterKey
-				if NewVCRspeed > 0 then
-					DefaultVCRspeed = NewVCRspeed
-				end if
-				
 			end if
 		end if
 	else

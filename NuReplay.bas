@@ -3,9 +3,7 @@ declare sub loadTurnKB(KBCount as integer, Players as ubyte)
 
 #include "LoadTurn.bi"
 
-#IFDEF __NR_AUDIO__
 #include "NRAudio.bas"
-#ENDIF
 #include "VCRPlr.bi"
 
 #include "NREngine.bas"
@@ -51,6 +49,8 @@ sub cleaning destructor
 	#ENDIF
 	#IFDEF __NR_AUDIO__
 	Mix_CloseAudio
+	#ENDIF
+	#IF DEFINED(__NR_AUDIO__) OR DEFINED(__FORCE_OFFLINE__) = 0
 	SDL_Quit
 	#ENDIF
 end sub
