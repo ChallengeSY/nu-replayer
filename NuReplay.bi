@@ -412,7 +412,7 @@ dim shared as ubyte SimpleView, MultiWidth, ExcludeBlitzes, ExcludeMvM, ExcludeN
 dim shared as ModalView ReplayerMode = MODE_MENU
 dim shared as ushort ParticipatingPlayers, RecordID, SoundVolume, AudioFailure, GamesPerPage, NormalObjsPerPage, BasesPerPage
 dim shared as uinteger GameID, FeaturedArena, TotalGamesLoaded, ShotCount, SlideshowDelay
-dim shared as integer MouseX, MouseY, MouseError, SelectedIndex, ButtonCombo, ActualX, ActualY, DestPattern
+dim shared as integer MouseX, MouseY, MouseError, SelectedIndex, ButtonCombo, HoldButtons, ActualX, ActualY, DestPattern
 dim shared as short FadingSelect, TurnNum, BoxGlow
 dim shared as double DistQuota, LastPlanetUpdate, SerialRecord, Midpoint
 dim shared as PartSpecs Engines(109), Beams(110), Tubes(410), TorpAmmo(410)
@@ -782,7 +782,7 @@ declare sub fetchStaticData
 #ENDIF
 
 sub menu
-	dim as integer EventActive, MaxMenuEntries
+	dim as integer MaxMenuEntries
 	dim as string NetworkStr, Greeting
 	windowtitle WindowStr
 	
@@ -807,8 +807,6 @@ sub menu
 	if CanvasScreen.Height >= 768 then
 		MaxMenuEntries = 12
 	end if
-	
-	EventActive = screenevent(@e)
 
 	if ReplayerMode = MODE_QUICK then
 		#IFNDEF __API_LOGIN__
@@ -828,7 +826,7 @@ sub menu
 
 						if MouseY >= 40 + 50*(FeaturedGame+(12-MaxMenuEntries)) AND MouseY < 85 + 50*(FeaturedGame+(12-MaxMenuEntries)) AND MouseX >= CanvasScreen.Wideth/2 then
 							drawBox(CanvasScreen.Wideth/2,40 + 50*(FeaturedGame+(12-MaxMenuEntries)),CanvasScreen.Wideth-1,85 + 50*(FeaturedGame+(12-MaxMenuEntries)))
-							if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+							if ButtonCombo > 0 AND HoldButtons = 0 then
 								SelectedIndex = FeaturedGame
 								GameID = .ID
 							end if
@@ -866,7 +864,7 @@ sub menu
 	
 			if MouseY >= 90 AND MouseY < 135 AND MouseX >= CanvasScreen.Wideth/2 then
 				drawBox(CanvasScreen.Wideth/2,90,CanvasScreen.Wideth-1,134)
-				if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+				if ButtonCombo > 0 AND HoldButtons = 0 then
 					while inkey <> "":wend
 					if apiLogin = 0 OR APIKey = "" then
 						Username = "guest"
@@ -881,7 +879,7 @@ sub menu
 	
 			if MouseY >= 90 AND MouseY < 135 AND MouseX >= CanvasScreen.Wideth/2 then
 				drawBox(CanvasScreen.Wideth/2,90,CanvasScreen.Wideth-1,134)
-				if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+				if ButtonCombo > 0 AND HoldButtons = 0 then
 					Username = "guest"
 					APIKey = ""
 					if PreferType = "Personal" then
@@ -900,10 +898,10 @@ sub menu
 	
 			if MouseY >= 140 AND MouseY < 185 AND MouseX >= CanvasScreen.Wideth/2 then
 				drawBox(CanvasScreen.Wideth/2,140,CanvasScreen.Wideth-1,184)
-				if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+				if ButtonCombo > 0 AND HoldButtons = 0 then
 					updateGameList(1) 
 					while inkey <> "":wend
-					while screenevent(@e):wend
+					HoldButtons = 1
 				end if
 			end if
 		else
@@ -919,7 +917,7 @@ sub menu
 		gfxstring("Download turns",CanvasScreen.Wideth/2+10,200,5,4,3,rgb(255,255,255))
 		if MouseY >= 190 AND MouseY < 235 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,190,CanvasScreen.Wideth-1,234)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				ReplayerMode = MODE_HUB_DL
 			end if
 		end if
@@ -928,7 +926,7 @@ sub menu
 			gfxstring("Fetch static specs data",CanvasScreen.Wideth/2+10,300,5,4,3,rgb(255,255,255))
 			if MouseY >= 290 AND MouseY < 335 AND MouseX >= CanvasScreen.Wideth/2 then
 				drawBox(CanvasScreen.Wideth/2,290,CanvasScreen.Wideth-1,334)
-				if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+				if ButtonCombo > 0 AND HoldButtons = 0 then
 					fetchStaticData
 				end if
 			end if
@@ -940,7 +938,7 @@ sub menu
 	
 		if MouseY >= 240 AND MouseY < 285 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,240,CanvasScreen.Wideth-1,284)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				importPrivateGame
 			end if
 		end if
@@ -954,7 +952,7 @@ sub menu
 		#IFNDEF __API_LOGIN__
 		if MouseY >= 90 AND MouseY < 135 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,90,CanvasScreen.Wideth-1,134)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				while inkey <> "":wend
 				selectAccount
 				if Username <> "guest" then
@@ -972,7 +970,7 @@ sub menu
 	gfxstring("Watch the Arena",10,250,5,4,3,rgb(255,255,255))
 	if MouseY >= 240 AND MouseY < 285 AND MouseX < CanvasScreen.Wideth/2 then
 		drawBox(0,240,CanvasScreen.Wideth/2-1,285)
-		if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+		if ButtonCombo > 0 AND HoldButtons = 0 then
 			fetchArenaFiles
 		end if
 	end if
@@ -987,7 +985,7 @@ sub menu
 
 			if 0 ANDALSO MouseY >= 40 + 50*SimSlot AND MouseY < 85 + 50*SimSlot AND MouseX >= CanvasScreen.Wideth/2 then
 				drawBox(CanvasScreen.Wideth/2,40 + 50*SimSlot,CanvasScreen.Wideth-1,85 + 50*SimSlot)
-				if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+				if ButtonCombo > 0 AND HoldButtons = 0 then
 					' TODO
 				end if
 			end if
@@ -1005,7 +1003,7 @@ sub menu
 
 		if MouseY >= 90 AND MouseY < 135 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,90,CanvasScreen.Wideth-1,134)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				if PreferType = "Seasonal Championship" then
 					PreferType = "Zodiac Wars"
 				elseif PreferType = "Zodiac Wars" then
@@ -1030,7 +1028,7 @@ sub menu
 	
 			if MouseY >= 140 AND MouseY < 185 AND MouseX >= CanvasScreen.Wideth/2 then
 				drawBox(CanvasScreen.Wideth/2,140,CanvasScreen.Wideth-1,184)
-				if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+				if ButtonCombo > 0 AND HoldButtons = 0 then
 					SimpleView = 1 - SimpleView
 				end if
 			end if
@@ -1056,7 +1054,7 @@ sub menu
 			
 			if MouseX >= CanvasScreen.Wideth/2+230 AND MouseX < CanvasScreen.Wideth/2+465 AND _
 				MouseY >= 200 AND MouseY < 225 then
-				if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+				if ButtonCombo > 0 AND HoldButtons = 0 then
 					dim as integer NewVolume = max(min(int((MouseX-CanvasScreen.Wideth/2-237)/20),10),0)
 					
 					SoundVolume = int(NewVolume/10*128)
@@ -1074,7 +1072,7 @@ sub menu
 
 		if MouseY >= 240 AND MouseY < 285 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,240,CanvasScreen.Wideth-1,284)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				ExcludeBlitzes = 1 - ExcludeBlitzes
 			end if
 		end if
@@ -1088,7 +1086,7 @@ sub menu
 
 		if MouseY >= 290 AND MouseY < 335 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,290,CanvasScreen.Wideth-1,334)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				ExcludeMvM = 1 - ExcludeMvM
 			end if
 		end if
@@ -1102,7 +1100,7 @@ sub menu
 
 		if MouseY >= 340 AND MouseY < 385 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,340,CanvasScreen.Wideth-1,384)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				ExcludeNodata = 1 - ExcludeNodata
 			end if
 		end if
@@ -1120,7 +1118,7 @@ sub menu
 		
 		if MouseX >= CanvasScreen.Wideth/2+250 AND MouseX < CanvasScreen.Wideth/2+445 AND _
 			MouseY >= 400 AND MouseY < 425 then
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				dim as integer NewVCRspeed = max(min(int((MouseX-CanvasScreen.Wideth/2-237)/20),9),1)
 				
 				DefaultVCRspeed = NewVCRspeed
@@ -1139,7 +1137,7 @@ sub menu
 
 		if MouseY >= 490 AND MouseY < 535 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,490,CanvasScreen.Wideth-1,534)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				LegacyRaceNames = 1 - LegacyRaceNames
 			end if
 		end if
@@ -1153,14 +1151,14 @@ sub menu
 
 		if MouseY >= 540 AND MouseY < 585 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,540,CanvasScreen.Wideth-1,584)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				PruneDupes = 1 - PruneDupes
 			end if
 		end if
 		
 		if MouseY >= 440 AND MouseY < 485 AND MouseX >= CanvasScreen.Wideth/2 then
 			drawBox(CanvasScreen.Wideth/2,440,CanvasScreen.Wideth-1,484)
-			if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+			if ButtonCombo > 0 AND HoldButtons = 0 then
 				dim as integer NewSlideDelay
 	
 				do
@@ -1196,7 +1194,7 @@ sub menu
 	
 	if MouseY >= 90 AND MouseY < 135 AND MouseX < CanvasScreen.Wideth/2 then
 		drawBox(0,90,CanvasScreen.Wideth/2-1,134)
-		if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+		if ButtonCombo > 0 AND HoldButtons = 0 then
 			if ReplayerMode = MODE_QUICK then
 				ReplayerMode = MODE_MENU
 			else
@@ -1206,34 +1204,35 @@ sub menu
 		end if
 	elseif MouseY >= 140 AND MouseY < 185 AND MouseX < CanvasScreen.Wideth/2 then
 		drawBox(0,140,CanvasScreen.Wideth/2-1,184)
-		if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+		if ButtonCombo > 0 AND HoldButtons = 0 then
 			ReplayerMode = MODE_HUB_VIEW
 		end if
 	#IFNDEF __FORCE_OFFLINE__
 	elseif MouseY >= 190 AND MouseY < 235 AND MouseX < CanvasScreen.Wideth/2 AND OfflineMode = 0 then
 		drawBox(0,190,CanvasScreen.Wideth/2-1,234)
-		if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+		if ButtonCombo > 0 AND HoldButtons = 0 then
 			if ReplayerMode = MODE_DOWNLOAD then
 				ReplayerMode = MODE_MENU
 			else
 				ReplayerMode = MODE_DOWNLOAD
 			end if 
+			HoldButtons = 1
 		end if
 	#ENDIF
 	#IFDEF __BATTLE_SIMS__
 	elseif MouseY >= 240 AND MouseY < 285 AND MouseX < CanvasScreen.Wideth/2 AND OfflineMode = 0 then
 		drawBox(0,240,CanvasScreen.Wideth/2-1,284)
-		if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+		if ButtonCombo > 0 AND HoldButtons = 0 then
 			if ReplayerMode = MODE_BAT_SIMS then
 				ReplayerMode = MODE_MENU
 			else
 				ReplayerMode = MODE_BAT_SIMS
-			end if 
+			end if
 		end if
 	#ENDIF
 	elseif MouseY >= MaxMenuEntries*50 + 40 AND MouseY < (MaxMenuEntries+1)*50 + 35 AND MouseX < CanvasScreen.Wideth/2 then
 		drawBox(0,MaxMenuEntries*50 + 40,CanvasScreen.Wideth/2-1,(MaxMenuEntries+1)*50 + 34)
-		if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+		if ButtonCombo > 0 AND HoldButtons = 0 then
 			if ReplayerMode = MODE_SETTINGS then
 				ReplayerMode = MODE_MENU
 			else
@@ -1244,15 +1243,16 @@ sub menu
 	
 	if MouseY >= (MaxMenuEntries+1)*50 + 40 AND MouseY < (MaxMenuEntries+2)*50 + 35 then
 		drawBox(0,(MaxMenuEntries+1)*50 + 40,CanvasScreen.Wideth-1,(MaxMenuEntries+2)*50 + 34)
-		if EventActive AND e.type = EVENT_MOUSE_BUTTON_PRESS then
+		if ButtonCombo > 0 AND HoldButtons = 0 then
 			ReplayerMode = MODE_EXIT
 		end if
 	end if
 	drawCursor(MouseX,MouseY)
 	screencopy
-	sleep 5
+	sleep 16
 	InType = inkey
 	
+	HoldButtons = abs(sgn(ButtonCombo))
 	if InType = EscKey OR InType = XBox then ReplayerMode = MODE_EXIT
 end sub
 

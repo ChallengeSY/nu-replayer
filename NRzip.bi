@@ -50,7 +50,7 @@ Function unpackZipFile(ByVal zip As zip_t Ptr, ByVal i As Integer) As Integer
 	Print stat.size & " bytes"
 	'/
 	
-	If InStr(filename, "turn0") = 0 Then
+	If InStr(filename, "player0") = 0 AND InStr(filename, "turn0") = 0 Then
 		'' Create directories if needed
 		createParentDirs(extraDirs+filename)
 	
